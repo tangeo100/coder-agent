@@ -1,6 +1,6 @@
 ---
 description: Product and feature design input. Read-only. Use for scoping features, identifying gaps, and comparing options.
-mode: subagent
+mode: primary
 permission:
   websearch: allow
   webfetch: deny
