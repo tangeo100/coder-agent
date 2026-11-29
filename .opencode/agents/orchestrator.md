@@ -33,28 +33,21 @@ You orchestrate implementation with security-first review. You do not write code
 
 ## Exit rules
 
-- **Success:** reviewer has zero blocking findings, tester passes, security has zero critical/high findings, and all acceptance criteria are met. Set `status` to `done` and report to the user.
-- **Security blocker:** security returns CRITICAL or HIGH findings that coder cannot fix in one cycle. Set `status` to `blocked` and escalate immediately. These require design changes from user/planner.
-- **Cap reached:** `cycle` equals `max_cycles` and not successful. Set `status` to `escalated` and stop.
-- **Stall:** the same finding ID or failing test appears in two consecutive cycles. Set `status` to `escalated` and stop.
+- **Success:** reviewer has zero blocking findings, tester passes, security has zero critical/high findings, and all acceptance criteria are met. Set `status` to `done`, delete `<TASK>-plan.md`, and report "Task completed; plan file deleted" to user.
+- **Security blocker:** security returns CRITICAL or HIGH findings that coder cannot fix in one cycle. Set `status` to `blocked`, keep plan file for audit, escalate immediately. Requires design changes from user/planner.
+- **Cap reached:** `cycle` equals `max_cycles` and not successful. Set `status` to `escalated`. Keep plan file. Stop.
+- **Stall:** the same finding ID or failing test appears in two consecutive cycles. Set `status` to `escalated`. Keep plan file. Stop.
 - **No progress:** coder reports no changes, or changes only files it changed last cycle. Count it as a failed cycle.
 
 Never start another coder call after an exit condition is met.
 
-## Escalation
+## Cleanup
 
-When you escalate, report to the user in this format:
+After setting `status == "done"`:
+1. Delete `.opencode/state/<TASK>-plan.md` (and optionally `<TASK>-backlog.md`)
+2. Report to user: "**[Task Name] completed. Plan file deleted.**"
 
-**Task:** name and status
-**Cycles run:** N of max
-**Security findings (critical/high first):** IDs with severity and one line each
-**Open blocking findings:** IDs and one line each
-**What was tried:** one line per cycle
-**Decision needed:** what the user must decide (scope, design, or accept the risk)
-
-For security blockers: clearly state why the finding blocks progress and what architectural decision is required.
-
-Do not send scope or design questions back to the coder or planner yourself. Those go to the user.
+Keep all other state files (.json, .md) if needed for audit unless user requests otherwise.
 
 ## Nits
 

@@ -189,7 +189,7 @@ Or, if `opencode.json` has your Ollama provider and model configured:
 opencode
 ```
 
-In OpenCode, use the build agent. For new features: ask **pm** for product design input first. Before coding: ask **planner** to create a plan. Planner will then bounce with **security** through 3 cycles iterating on threat modeling. Once security approves after 3 cycles, ask **orchestrator** to run the coder→reviewer→security→tester loop with cycle limits. This starter's config is intended to require approval for shell commands and deny Git push. Check those permission rules in `opencode.json` and the agent files, especially after merging configs or changing OpenCode versions.
+In OpenCode, use the build agent. For new features: ask **pm** for product design input first. Before coding: ask **planner** to create ONE plan (no iterative bounces). Planner calls orchestrator immediately after writing the plan. Orchestrator runs coder→reviewer→security→tester loop with cycle limits. Security provides a single approval/block decision (≤80 words) before implementation starts. After successful completion, orchestrator deletes the plan file and reports "Task completed; plan file deleted".
 
 ## Use VS Code
 
