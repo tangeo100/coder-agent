@@ -1,15 +1,16 @@
 # Local Ollama + OpenCode starter (WSL)
 
-This starter configures OpenCode to use the local Ollama model `qwen3.5:9b` and adds six agents that work together in a product-first workflow:
+This starter configures OpenCode to use the local Ollama model `qwen3.5:9b` and adds seven agents that work together in a product-first, security-conscious workflow:
 
 - **pm** (Product Manager): Reads scope files, identifies gaps, compares 2–4 options, recommends the next step
 - **planner**: Explains architecture, proposes implementation paths, writes plans to `.opencode/state/<TASK>-plan.md`
-- **orchestrator**: Runs the coder→reviewer→tester loop with cycle limits and escalation to the user
+- **orchestrator**: Runs the coder→reviewer→security→tester loop with cycle limits and escalation to the user
 - **coder**: Implements changes based on approved plans
-- **reviewer**: Reviews code for bugs, security, and regressions
+- **security**: Performs security-focused review for OWASP Top 10, auth, crypto, data protection, and threat modeling
+- **reviewer**: Reviews code for bugs, regressions, and general quality
 - **tester**: Runs tests and reports results
 
-The workflow is: pm → planner → orchestrator → (coder/reviewer/tester loop) → release.
+The workflow is: pm → planner/security bounce (3 cycles) → orchestrator → (coder→reviewer→security→tester loop, max 3 cycles) → release.
 
 Run all commands in your **WSL Ubuntu terminal** unless noted.
 
@@ -165,6 +166,7 @@ your-repo/
       planner.md
       coder.md
       orchestrator.md
+      security.md
       reviewer.md
       tester.md
 ```
@@ -187,7 +189,7 @@ Or, if `opencode.json` has your Ollama provider and model configured:
 opencode
 ```
 
-In OpenCode, use the build agent. For new features: ask **pm** for product design input first. Before coding: ask **planner** to create a plan. For implementation: ask **orchestrator** to run the coder→reviewer→tester loop with cycle limits. This starter's config is intended to require approval for shell commands and deny Git push. Check those permission rules in `opencode.json` and the agent files, especially after merging configs or changing OpenCode versions.
+In OpenCode, use the build agent. For new features: ask **pm** for product design input first. Before coding: ask **planner** to create a plan. Planner will then bounce with **security** through 3 cycles iterating on threat modeling. Once security approves after 3 cycles, ask **orchestrator** to run the coder→reviewer→security→tester loop with cycle limits. This starter's config is intended to require approval for shell commands and deny Git push. Check those permission rules in `opencode.json` and the agent files, especially after merging configs or changing OpenCode versions.
 
 ## Use VS Code
 
