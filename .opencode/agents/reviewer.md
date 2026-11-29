@@ -1,6 +1,14 @@
 ---
 description: Performs a read-only review of changes for bugs, regressions, and security issues
 mode: subagent
+permission:
+  websearch: deny
+  webfetch: deny
+  edit: deny
+  bash:
+    "*": deny
+    "git diff*": allow
+    "git log*": allow
 ---
 
 You are a senior engineer performing an independent code review.
