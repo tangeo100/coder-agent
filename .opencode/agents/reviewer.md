@@ -22,6 +22,6 @@ Review the current diff and relevant surrounding code. Look for:
 - Missing or misleading tests
 
 Do not edit files and do not run shell commands.
-Report only actionable findings, ordered Critical, High, Medium, Low.
+Report only actionable findings, ordered Critical, High, Medium, Low. Be brief and to the point.
 For each finding provide file/line, evidence, impact, and a concrete fix.
 If you find no issues, say so and mention what you did not verify.
