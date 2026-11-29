@@ -1,6 +1,15 @@
 # Local Ollama + OpenCode starter (WSL)
 
-This starter configures OpenCode to use the local Ollama model `qwen3.5:9b` and adds three read-only/specialist subagents.
+This starter configures OpenCode to use the local Ollama model `qwen3.5:9b` and adds six agents that work together in a product-first workflow:
+
+- **pm** (Product Manager): Reads scope files, identifies gaps, compares 2–4 options, recommends the next step
+- **planner**: Explains architecture, proposes implementation paths, writes plans to `.opencode/state/<TASK>-plan.md`
+- **orchestrator**: Runs the coder→reviewer→tester loop with cycle limits and escalation to the user
+- **coder**: Implements changes based on approved plans
+- **reviewer**: Reviews code for bugs, security, and regressions
+- **tester**: Runs tests and reports results
+
+The workflow is: pm → planner → orchestrator → (coder/reviewer/tester loop) → release.
 
 Run all commands in your **WSL Ubuntu terminal** unless noted.
 
@@ -152,7 +161,10 @@ your-repo/
   opencode.json
   .opencode/
     agents/
+      pm.md
       planner.md
+      coder.md
+      orchestrator.md
       reviewer.md
       tester.md
 ```
@@ -175,7 +187,7 @@ Or, if `opencode.json` has your Ollama provider and model configured:
 opencode
 ```
 
-In OpenCode, use the build agent. Ask it to use `planner` before implementation, `reviewer` after edits, and `tester` to run tests. This starter's config is intended to require approval for shell commands and deny Git push. Check those permission rules in `opencode.json` and the agent files, especially after merging configs or changing OpenCode versions.
+In OpenCode, use the build agent. For new features: ask **pm** for product design input first. Before coding: ask **planner** to create a plan. For implementation: ask **orchestrator** to run the coder→reviewer→tester loop with cycle limits. This starter's config is intended to require approval for shell commands and deny Git push. Check those permission rules in `opencode.json` and the agent files, especially after merging configs or changing OpenCode versions.
 
 ## Use VS Code
 
