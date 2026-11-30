@@ -1,16 +1,39 @@
 # Local Ollama + OpenCode starter (WSL)
 
-This starter configures OpenCode to use the local Ollama model `qwen3.5:9b` and adds seven agents that work together in a product-first, security-conscious workflow:
+This starter configures OpenCode to use the local Ollama model `qwen3.5:9b` and adds eight agents that work together in a product-first, security-conscious workflow with multi-cycle validation:
 
-- **pm** (Product Manager): Reads scope files, identifies gaps, compares 2–4 options, recommends the next step
+## Agent Roles
+
+- **pm** (Product Manager): Reads scope files, identifies gaps, compares 2–4 options, clarifies features/project requirements
 - **planner**: Explains architecture, proposes implementation paths, writes plans to `.opencode/state/<TASK>-plan.md`
-- **orchestrator**: Runs the coder→reviewer→security→tester loop with cycle limits and escalation to the user
+- **orchestrator**: Manages the main workflow loop with max 3 cycles: code → review → security → test
 - **coder**: Implements changes based on approved plans
 - **security**: Performs security-focused review for OWASP Top 10, auth, crypto, data protection, and threat modeling
 - **reviewer**: Reviews code for bugs, regressions, and general quality
 - **tester**: Runs tests and reports results
+- **default**: Uses the **planner** agent as the default entry point
 
-The workflow is: pm → planner/security bounce (3 cycles) → orchestrator → (coder→reviewer→security→tester loop, max 3 cycles) → release.
+## Workflow Flow
+
+```
+User/request → planner (default) 
+              ↓
+          asks pm (if requirements unclear)
+              ↓
+        writes plan to .opencode/state/
+              ↓
+        calls orchestrator
+              ↓
+    ┌─────────────────────┐
+    │  Coder → Reviewer → │
+    │  Security → Tester   │
+    │       (3 cycles max) │
+    └─────────────────────┘
+                    ↓
+               Task complete
+```
+
+The `orchestrator` runs the coder→reviewer→security→tester cycle up to 3 times. If issues are found, it loops back. Security provides a single approval/block decision before implementation proceeds. After successful completion, orchestrator deletes the plan file and reports "Task completed; plan file deleted".
 
 Run all commands in your **WSL Ubuntu terminal** unless noted.
 
