@@ -3,10 +3,10 @@
   "model": "ollama/qwen3.5:9b",
   "default_agent": "planner",
   "permission": {
-    "websearch": "allow",
+    "websearch": "ask",
     "codesearch": "allow",
     "webfetch": "deny",
-    "external_directory": "ask",
+    "external_directory": "deny",
     "doom_loop": "ask",
     "task": "allow",
     "bash": {
@@ -41,5 +41,11 @@
     "tester": {
       "mode": "default"
     }
+  },
+  "sandbox": {
+    "enabled": true,
+    "root": "${PROJECT_ROOT:-.}",
+    "allowed_paths": ["${PROJECT_ROOT}/**"],
+    "denied_paths": ["~/.*/**", "/usr/bin/**", "/etc/**"]
   }
 }
