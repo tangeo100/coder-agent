@@ -1,23 +1,130 @@
 # Coding Agent Starter & Shared Configuration Repo (Git-Tracked)
 
-This repository contains your **OpenCode agent configuration** with version-controlled settings, workflows, and documentation.
+This repository contains your **OpenCode agent configuration** with version-controlled settings, workflows, and documentation. It's designed to be the single source of truth for all OpenCode agent configurations across your projects.
+
+## 📍 Official Location
+
+**Primary location:** `/mnt/c/Users/Ronald/Desktop/Agents/Coding/`
+
+This is the canonical home for all agent configuration files. All other locations (like `~/coding-agent/`) are symlinks or copies pointing back here.
 
 ## Quick Start
 
-1. **Clone or use existing repo**: `~/Agents/Coding/`
-2. **Make changes to** `opencode.json`, `.opencode/agents/*.md`, and `README.md`
+1. **Use existing repo**: Already in `/mnt/c/Users/Ronald/Desktop/Agents/Coding/`
+2. **Make changes to**: `opencode.json`, `.opencode/agents/*.md`, and `README.md`
 3. **Commit changes locally**:
    ```bash
    git add -A
    git commit -m "Describe your agent workflow change"
    git push origin main
    ```
-4. **Once approved, copy to shared location** (`~/coding-agent/`):
+4. **Deploy to shared location** (if needed):
    ```bash
    mkdir -p ~/coding-agent && cp opencode.json ~/coding-agent/ && cp -r .opencode/agents/* ~/coding-agent/.opencode/agents/
    ```
 
-## Git Workflow Pattern
+## 💻 Installing for Users Who Download This Repo
+
+If you've cloned this repo to your local machine, run the init script to set up symlinks:
+
+```bash
+cd /path/to/coding-agent-repo
+cp init-opencode /desired/location/
+ln -sf /mnt/c/Users/Ronald/Desktop/Agents/Coding/opencode.json ~/coding-agent/opencode.json  # Optional runtime location
+# Or just use the init script directly from your projects
+```
+
+Then in any project directory:
+
+```bash
+cd /path/to/your/project
+init-opencode    # Create symlinks to agent configuration
+opencode         # Start OpenCode session
+```
+
+### For Non-Windows Machines or Different Paths
+
+If you're on a different machine or want a different path structure, edit the `init-opencode` script:
+
+1. Copy it to your desired location (e.g., `~/bin/init-opencode`, `/usr/local/bin/`, or your project root)
+2. Edit line 8 to set your official agent repo path:
+   ```bash
+   CONFIG_DIR="/mnt/c/Users/Ronald/Desktop/Agents/Coding"  # Change to your path
+   ```
+3. Make it executable and use it from any project
+
+## 🚀 Installation & Usage
+
+### Installing for Local Use
+
+If you've downloaded/cloned this repo to your local machine:
+
+1. **Copy init script to accessible location**:
+   ```bash
+   cp /path/to/coding-agent/init-opencode ~/bin/
+   chmod +x ~/bin/init-opencode
+   ```
+
+2. **Or copy directly to project root** (recommended):
+   ```bash
+   cp /path/to/coding-agent/init-opencode .
+   ./init-opencode  # Create symlinks in current project
+   opencode          # Start OpenCode
+   ```
+
+3. **Add to your system PATH**:
+   - Linux: `cp init-opencode ~/.local/bin/` or `/usr/local/bin/`
+   - Add to your shell rc file if you want it globally available
+
+### Running Init Script
+
+From any project directory:
+
+```bash
+cd /path/to/your/project
+init-opencode      # Creates symlinks to agent config
+opencode           # Start OpenCode session
+```
+
+### For Different Machines or Custom Paths
+
+If you need a different path for the agent configuration repo:
+
+1. Edit the `init-opencode` script and change this line (line 8):
+   ```bash
+   AGENT_REPO="/mnt/c/Users/Ronald/Desktop/Agents/Coding"  # Change to your path
+   ```
+
+2. Save and use from anywhere:
+   ```bash
+   ./init-opencode
+   opencode
+   ```
+
+### Verifying Setup
+
+After running init script, you should see:
+
+```
+📍 Current directory: /path/to/your/project
+📂 Agent configuration repo: /mnt/c/Users/Ronald/Desktop/Agents/Coding
+
+🔗 Creating .opencode-config.json symlink...
+
+   ✓ Created pm.md symlink
+   ✓ Created planner.md symlink
+   ✓ Created orchestrator.md symlink
+   ... (all agents linked)
+
+✅ Agent configuration initialized in /path/to/your/project
+```
+
+Then verify with:
+
+```bash
+cat .opencode-config.json | grep default_agent  # Should show: "orchestrator"
+ls -la .opencode/agents/orchestrator.md         # Should show symlink
+```
 
 ### Development Flow
 - **Main branch**: Stable, production-ready agent configuration

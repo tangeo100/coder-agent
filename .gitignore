@@ -18,6 +18,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .Spotlight-V100
+
+# Runtime symlinks are fine, but ignore any generated directories
+# The init-opencode script itself should be committed
 .Trashes
 
 # Temporary files

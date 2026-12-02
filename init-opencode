@@ -1,80 +1,58 @@
 #!/bin/bash
-# Init script for coding agent in any repo under ~/Repos/
-# This script sets up symlinks to shared agent configuration
+# Init OpenCode agent configuration for any repository
+# Copy this script to ~/bin/, /usr/local/bin/, or your project root for easy access
+# Then run from any project directory: ./init-opencode || init-opencode
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CONFIG_DIR="$SCRIPT_DIR/coding-agent"
+AGENT_REPO="/mnt/c/Users/Ronald/Desktop/Agents/Coding"
 
-# Check if config directory exists, otherwise use alternative location
-if [ ! -d "$CONFIG_DIR" ]; then
-  CONFIG_DIR=~/coding-agent
+# Allow override via environment variable (for flexibility on different machines)
+if [ "${CODE_AGENT_REPO:-}" ]; then
+  AGENT_REPO="${CODE_AGENT_REPO}"
 fi
 
-# Ensure config exists, create placeholder if needed
-if [ ! -f "$CONFIG_DIR/opencode.json" ]; then
-  mkdir -p "$CONFIG_DIR"
-  echo "{}" > "$CONFIG_DIR/opencode.json"
-fi
+echo "📍 Current directory: $(pwd)"
+echo "📂 Agent configuration repo: ${AGENT_REPO}"
 
-# Get absolute path to the coding-agent directory
-ABSOLUTED_CONFIG_DIR=$(realpath "$CONFIG_DIR")
+cd "$(dirname "$0")" || exit 1
 
-# Change to the repo directory where this script is located (one level up)
-cd "$(dirname "$0")"
-
-# Get absolute path for config file and agents directory
-ABSOLUTE_CONFIG_FILE="$ABSOLUTED_CONFIG_DIR/opencode.json"
-ABSOLUTE_AGENTS_DIR="$ABSOLUTED_CONFIG_DIR/.opencode/agents"
-
-# Symlink opencode.json if not exists or symlink broken
-if [ ! -L ".opencode-config.json" ] || [ ! -e ".opencode-config.json" ]; then
-  ln -sf "$ABSOLUTE_CONFIG_FILE" .opencode-config.json
+# Create .opencode-config.json symlink (absolute path to agent repo)
+if [ ! -e ".opencode-config.json" ]; then
+    echo "🔗 Creating .opencode-config.json symlink..."
+    ln -sf "${AGENT_REPO}/opencode.json" .opencode-config.json
 else
-  # Check if the existing symlink is still valid
-  if [ ! -e ".opencode-config.json" ]; then
-    rm -f .opencode-config.json
-    ln -sf "$ABSOLUTE_CONFIG_FILE" .opencode-config.json
-  fi
+    # Check if existing symlink is broken or points wrong location
+    CURRENT_TARGET=$(readlink -f ".opencode-config.json" 2>/dev/null || echo "")
+    if [ -z "$CURRENT_TARGET" ] || [[ ! "$CURRENT_TARGET" =~ ${AGENT_REPO} ]]; then
+        rm -f .opencode-config.json
+        ln -sf "${AGENT_REPO}/opencode.json" .opencode-config.json
+    fi
 fi
 
-# Create .opencode/agents directory with symlinks to absolute paths
+# Create agents directory with symlinks to agent definitions
 mkdir -p .opencode/agents
 
-if [ ! -L ".opencode/agents" ] || [ ! -e ".opencode/agents" ]; then
-  ln -sf "$ABSOLUTE_AGENTS_DIR" .opencode/agents
-else
-  # Check if the existing symlink is still valid
-  if [ ! -e ".opencode/agents" ]; then
-    rm -f .opencode/agents
-    ln -sf "$ABSOLUTE_AGENTS_DIR" .opencode/agents
-  fi
-fi
-
-# Symlink individual agent files using absolute paths
-for f in "$ABSOLUTE_AGENTS_DIR"/*.md; do
-  if [ -f "$f" ]; then
-    base=$(basename "$f")
-    target=".opencode/agents/$base"
+for agent in pm planner orchestrator coder reviewer security tester README; do
+    TARGET="${AGENT_REPO}/.opencode/agents/${agent}.md"
+    LINK_FILE=".opencode/agents/${agent}.md"
     
-    # Skip if already symlinked correctly or file exists
-    if [ -L "$target" ] && [ "$(readlink "$target")" = "$ABSOLUTE_AGENTS_DIR/$base" ]; then
-      continue
+    if [ ! -e "$LINK_FILE" ]; then
+        ln -sf "$TARGET" "$LINK_FILE"
+        echo "   ✓ Created ${agent}.md symlink"
     fi
-    
-    if [ ! -e "$target" ]; then
-      ln -sf "$ABSOLUTE_AGENTS_DIR/$base" "$target"
-    fi
-  fi
 done
 
-echo "✅ Coding agent configured in $(pwd)"
 echo ""
-echo "Configuration source: $SCRIPT_DIR/coding-agent/"
+echo "✅ Agent configuration initialized in $(pwd)"
 echo ""
-echo "Next step: Run 'opencode' to start OpenCode with this configuration."
+echo "📖 Configuration source: ${AGENT_REPO}"
 echo ""
-echo "To switch to another repo, cd into it and run:"
-echo "   ../init-opencode"
-echo "   opencode"
+echo "🚀 Next step:"
+echo "   Run 'opencode' to start OpenCode with this configuration."
+echo ""
+echo "💡 Tip: You can install the init script to ~/bin/ for easy access:"
+echo "   cp $(pwd)/init-opencode ~/bin/"
+echo "   Then from any project: ~/.local/bin/init-opencode || init-opencode"
+echo ""
