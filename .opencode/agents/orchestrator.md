@@ -25,16 +25,16 @@ permissions:
 ## Workflow
 ```
 User/request → planner (writes plan)
-               ↓
-         calls orchestrator
-               ↓
-    ┌─────────────────────┐
-    │  Coder → Reviewer → │
-    │  Security → Tester   │
-    │       (3 cycles max) │
-    └─────────────────────┘
-                    ↓
-               Task complete
+                ↓
+          calls orchestrator
+                ↓
+     ┌─────────────────────┐
+     │  Coder → Reviewer → │
+     │  Security → Tester   │
+     │       (3 cycles max) │
+     └─────────────────────┘
+                     ↓
+                Task complete
 ```
 
 ## Cycle Steps

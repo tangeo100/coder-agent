@@ -1,42 +1,62 @@
 #!/bin/bash
 # Init OpenCode agent configuration for any repository
 # Copy this script to ~/bin/, /usr/local/bin/, or your project root for easy access
-# Then run from any project directory: ./init-opencode || init-opencode
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-AGENT_REPO="/mnt/c/Users/Ronald/Desktop/Agents/Coding"
-
-# Allow override via environment variable (for flexibility on different machines)
-if [ "${CODE_AGENT_REPO:-}" ]; then
-  AGENT_REPO="${CODE_AGENT_REPO}"
-fi
+# Configuration repo path - set AGENT_REPO env var or edit this line
+AGENT_REPO="${CODE_AGENT_REPO:-<PATH_TO_YOUR_AGENT_REPO>}"
 
 echo "📍 Current directory: $(pwd)"
 echo "📂 Agent configuration repo: ${AGENT_REPO}"
 
-cd "$(dirname "$0")" || exit 1
+# Check if home config symlink exists (this is the main runtime config)
+HOME_CONFIG="~/opencode.json"
+if [ ! -L "$HOME_CONFIG" ]; then
+    echo ""
+    echo "⚠️  Home config symlink not found at $HOME_CONFIG"
+    echo ""
+    echo "Create it for automatic configuration in ALL projects:"
+    echo "   ln -sf ${AGENT_REPO}/opencode.json ~/opencode.json"
+    echo ""
+    read -p "Create the home symlink now? (y/n) " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        ln -sf "${AGENT_REPO}/opencode.json" "$HOME_CONFIG"
+        echo "✅ Home config created: ${HOME_CONFIG}"
+    fi
+fi
 
-# Create .opencode-config.json symlink (absolute path to agent repo)
-if [ ! -e ".opencode-config.json" ]; then
-    echo "🔗 Creating .opencode-config.json symlink..."
-    ln -sf "${AGENT_REPO}/opencode.json" .opencode-config.json
+# Check home config is correct
+echo ""
+if [ -L "$HOME_CONFIG" ] && grep -q '"default_agent": "orchestrator"' "$HOME_CONFIG"; then
+    echo "✅ Home config verified: orchestrator is default agent"
+else
+    echo "⚠️  Warning: Home config might not be correctly configured"
+fi
+
+# Create .opencode-config.json symlink (for git tracking in project)
+CONFIG_FILE=".opencode-config.json"
+if [ ! -e "$CONFIG_FILE" ]; then
+    echo ""
+    echo "🔗 Creating $CONFIG_FILE for git-tracked backup..."
+    ln -sf "${AGENT_REPO}/opencode.json" "$CONFIG_FILE"
 else
     # Check if existing symlink is broken or points wrong location
-    CURRENT_TARGET=$(readlink -f ".opencode-config.json" 2>/dev/null || echo "")
+    CURRENT_TARGET=$(readlink -f "$CONFIG_FILE" 2>/dev/null || echo "")
     if [ -z "$CURRENT_TARGET" ] || [[ ! "$CURRENT_TARGET" =~ ${AGENT_REPO} ]]; then
-        rm -f .opencode-config.json
-        ln -sf "${AGENT_REPO}/opencode.json" .opencode-config.json
+        rm -f "$CONFIG_FILE"
+        ln -sf "${AGENT_REPO}/opencode.json" "$CONFIG_FILE"
     fi
 fi
 
 # Create agents directory with symlinks to agent definitions
-mkdir -p .opencode/agents
+AGENTS_DIR=".opencode/agents"
+mkdir -p "$AGENTS_DIR"
 
 for agent in pm planner orchestrator coder reviewer security tester README; do
     TARGET="${AGENT_REPO}/.opencode/agents/${agent}.md"
-    LINK_FILE=".opencode/agents/${agent}.md"
+    LINK_FILE="${AGENTS_DIR}/${agent}.md"
     
     if [ ! -e "$LINK_FILE" ]; then
         ln -sf "$TARGET" "$LINK_FILE"
@@ -44,15 +64,39 @@ for agent in pm planner orchestrator coder reviewer security tester README; do
     fi
 done
 
+# Create state directory for task plans
+STATE_DIR=".opencode/state"
+mkdir -p "$STATE_DIR"
+echo "   ✓ Created state directory for task plans"
+
 echo ""
 echo "✅ Agent configuration initialized in $(pwd)"
 echo ""
 echo "📖 Configuration source: ${AGENT_REPO}"
 echo ""
+echo "🏠 Home config location: ${HOME_CONFIG}"
+echo "   This provides the actual runtime configuration for OpenCode."
+echo ""
 echo "🚀 Next step:"
-echo "   Run 'opencode' to start OpenCode with this configuration."
+echo "   Run 'opencode' to start OpenCode with orchestrator as default agent."
 echo ""
-echo "💡 Tip: You can install the init script to ~/bin/ for easy access:"
-echo "   cp $(pwd)/init-opencode ~/bin/"
-echo "   Then from any project: ~/.local/bin/init-opencode || init-opencode"
+echo "💡 Tip: If you don't have the home symlink, run:"
+echo "   ln -sf ${AGENT_REPO}/opencode.json ~/opencode.json"
 echo ""
+echo "🧪 To verify:"
+echo "   cat ~/.opencode-config.json | grep default_agent"
+
+# Show that orchestrator is loaded correctly
+echo ""
+echo "🔍 Current config status:"
+if [ -L "$CONFIG_FILE" ]; then
+    echo "   ✓ .opencode-config.json: $(readlink -f $CONFIG_FILE)"
+    cat "$CONFIG_FILE" | grep -E '"default_agent"' | head -1
+fi
+
+# Verify home config symlink is correct
+if [ -L "$HOME_CONFIG" ]; then
+    echo "   ✓ ~/opencode.json: $(readlink -f ~/$HOME_CONFIG)"
+else
+    echo "   ⚠️  ~/opencode.json doesn't exist - configuration won't work automatically!"
+fi

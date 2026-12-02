@@ -47,5 +47,10 @@
     "root": "${PROJECT_ROOT:-.}",
     "allowed_paths": ["${PROJECT_ROOT}/**"],
     "denied_paths": ["~/.*/**", "/usr/bin/**", "/etc/**"]
+  },
+  "agent_defaults": {
+    "**/": {
+      "type": "subagent"
+    }
   }
 }

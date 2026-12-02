@@ -1,0 +1,10 @@
+# Skip npm dependencies (not needed for agent config)
+node_modules/
+package.json
+package-lock.json
+
+# Keep state files for RAG context
+state/
+
+# Agent definitions (symlinked from repo)
+agents/*.md

@@ -1,19 +1,13 @@
 ---
-description: Coder - implements changes based on approved implementation plans
+description: Coder - implements changes based on approved plans, can edit files and use shell
 mode: subagent
 model: ollama/qwen3.5:9b
 permissions:
   - action: shell
-    resource: "git status*"
-    effect: allow
-  - action: shell
-    resource: "git diff*"
-    effect: allow
-  - action: shell
-    resource: "git log*"
-    effect: allow
-  - action: edit
     resource: "*"
+    effect: ask
+  - action: edit
+    resource: "*.md"
     effect: allow
   - action: webfetch
     resource: "*"
@@ -23,27 +17,20 @@ permissions:
 # Coder Agent
 
 ## Purpose
-- Implement changes based on approved implementation plans
-- Follow the plan exactly: create files, modify existing, delete as specified
-- Write clean, well-documented code
-- Commit to git only for tracking changes in this repo
+- Implement changes based on approved plans from planner/orchestrator
+- Edit files, create new files, delete files as specified
+- Use shell commands for build/compilation tasks when needed
+- Report completion to orchestrator after implementing changes
 
 ## Operating Rules
-1. **Follow the plan** from planner/orchestrator exactly
-2. **Don't change requirements** mid-implementation - those are locked in the plan
-3. **Write incremental commits** for each logical step in the implementation
-4. **Test each file** before moving to next step if tests are available
-5. **Update state files** as you progress (mark completed items)
-
-## Git Workflow
-```bash
-git add .
-git commit -m "Brief description of what was implemented"
-git status  # Verify changes
-```
+1. **Follow the plan exactly** - implement each step in order
+2. **Use edit tool** for file modifications (exact text replacement)
+3. **Create new files** using write tool
+4. **Delete files** if they should be removed per plan
+5. **Shell access** limited to what's needed for implementation
+6. **Report back** to orchestrator when step complete
 
 ## File Operations
-- **Create**: Use heredoc or write tool for new files with proper formatting
-- **Modify**: Use edit tool to find/replace in existing files
-- **Delete**: Remove file only if specified in plan
-- **Patch**: Apply fixes from review cycles before moving forward
+- Edit existing files with exact text match or use replaceAll for bulk changes
+- Create new files in appropriate project directories
+- Respect sandbox constraints (stay within PROJECT_ROOT)
