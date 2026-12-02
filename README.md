@@ -1,4 +1,50 @@
-# Local Ollama + OpenCode starter (WSL)
+# Coding Agent Starter & Shared Configuration Repo (Git-Tracked)
+
+This repository contains your **OpenCode agent configuration** with version-controlled settings, workflows, and documentation.
+
+## Quick Start
+
+1. **Clone or use existing repo**: `~/Agents/Coding/`
+2. **Make changes to** `opencode.json`, `.opencode/agents/*.md`, and `README.md`
+3. **Commit changes locally**:
+   ```bash
+   git add -A
+   git commit -m "Describe your agent workflow change"
+   git push origin main
+   ```
+4. **Once approved, copy to shared location** (`~/coding-agent/`):
+   ```bash
+   mkdir -p ~/coding-agent && cp opencode.json ~/coding-agent/ && cp -r .opencode/agents/* ~/coding-agent/.opencode/agents/
+   ```
+
+## Git Workflow Pattern
+
+### Development Flow
+- **Main branch**: Stable, production-ready agent configuration
+- **Changes made in git-tracked repo first** (for version control and review)
+- **Once approved**, configurations are copied to `~/coding-agent/` (shared runtime location)
+
+### Rollback Process
+If changes need reverting:
+```bash
+# In your coding repo
+git checkout main && git pull
+
+# Reset shared config from git repo
+rm -rf ~/coding-agent/*  # Or selectively remove files
+cp opencode.json ~/coding-agent/
+mkdir -p ~/.opencode/.opencode/agents && cp .opencode/agents/*.md ~/.opencode/.opencode/agents/
+```
+
+### Version Control Best Practices
+- Commit agent configuration changes with clear, descriptive messages
+- Test locally before pushing to public repository
+- Keep sensitive environment-specific settings in separate files or exclude from repo
+- Use `.gitignore` to prevent accidental commits of runtime state
+
+## Agent Architecture
+
+The coding agent system uses a multi-agent workflow with the following roles:
 
 This starter configures OpenCode to use the local Ollama model `qwen3.5:9b` and adds eight agents that work together in a product-first, security-conscious workflow with multi-cycle validation:
 
@@ -438,7 +484,55 @@ User request → planner (default entry point)
 
 See the original README for information about using alternative models like Gemma 4 or other available LLMs.
 
-## VS Code Integration
+## Git vs. Shared Config Locations
+
+### Git-Tracked Repository (This Repo)
+- **Location**: `/mnt/c/Users/Ronald/Desktop/Agents/Coding/`
+- **Purpose**: Version-controlled agent configuration with your learnings and documentation
+- **Files tracked**: `opencode.json`, `.opencode/agents/*.md`, `README.md`
+- **Never commit**: `.opencode/state/*`, generated files, or runtime configs
+
+### Shared Runtime Configuration (`~/coding-agent/`)
+- **Location**: Your home directory (e.g., `~/coding-agent/`)
+- **Purpose**: Symlink source for all your repositories' agent configurations
+- **Sync from git repo** after making and committing changes here
+
+### Copy Workflow (When You're Ready)
+After committing changes to this repo:
+```bash
+# Create shared config directory if it doesn't exist
+mkdir -p ~/coding-agent/.opencode/agents
+
+# Copy configuration files
+cp /path/to/Coding/opencode.json ~/coding-agent/
+cp -r /path/to/Coding/.opencode/agents/*.md ~/coding-agent/.opencode/agents/
+
+# Verify copy
+ls -la ~/coding-agent/opencode.json ~/coding-agent/.opencode/agents/
+```
+
+### Reverting to Previous Version
+If changes need reverting in your local setup:
+```bash
+# Reset from git repo (safe to do anytime)
+rm ~/coding-agent/*  # or selectively remove files
+git checkout /path/to/Coding/opencode.json
+git checkout /path/to/Coding/.opencode/agents/*.md
+# Re-copy from git repo
+
+# Or better: pull latest and re-copy
+cd /path/to/Coding
+git pull origin main
+cp opencode.json ~/coding-agent/  # then copy agents too
+```
+
+### Why This Approach?
+- **Version control**: Every change is tracked and can be rolled back
+- **Safe experimentation**: Test changes locally before copying to runtime location
+- **Collaboration-ready**: Public or team members can review proposed changes
+- **Rollback protection**: Always pull latest from git to reset shared config
+
+## VS Code Integration (Optional)
 
 Install Microsoft's **WSL** extension in VS Code. From any repository with agent configured:
 

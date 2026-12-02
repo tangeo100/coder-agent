@@ -1,2 +1,48 @@
 *.deb
-.opencode/state/
+# Prevent committing generated files and state
+.opencode/state/*
+!.opencode/state/.gitkeep
+
+# Ignore build artifacts and cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# Environment variables and secrets (important!)
+.env
+.env.local
+*.env
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+.Spotlight-V100
+.Trashes
+
+# Temporary files
+*.tmp
+.tmp/
+temp/
+
+# IDE/editor files
+.vscode/settings.json
+.idea/
+.swp
+.swo
+*~
+
+# Local runtime configs (copy from git, don't commit)
+.opencode-config.json  # Symlinked config, should use shared location
+node_modules/
+*.lock
+package-lock.json
+yarn.lock
+
+# Generated state files for workflows
+.state/
+.temp/
+
+# Test outputs that shouldn't be tracked
+test-results/
+coverage/
