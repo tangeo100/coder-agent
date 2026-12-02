@@ -6,18 +6,18 @@ permissions:
   - action: read
     resource: "*"
     effect: allow
-  - action: glob
-    resource: "*"
-    effect: allow
   - action: grep
     resource: "*"
     effect: allow
-  - action: shell
-    resource: "git diff*"
+  - action: glob
+    resource: "*"
     effect: allow
   - action: edit
     resource: "*.md"
     effect: deny
+  - action: shell
+    resource: "git diff*"
+    effect: allow
   - action: webfetch
     resource: "*"
     effect: deny

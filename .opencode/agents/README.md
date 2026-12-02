@@ -1,14 +1,6 @@
 ---
 description: Read-only documentation about agent definitions and usage
 hidden: true
-model: ollama/qwen3.5:9b
-permissions:
-  - action: read
-    resource: "*"
-    effect: allow
-  - action: subagent
-    resource: "*"
-    effect: deny
 ---
 
 # OpenCode Agent Definitions - Documentation (Read-only)
@@ -17,27 +9,67 @@ This directory contains agent definition files for a multi-agent coding workflow
 
 ## Quick Reference
 
-### Current Setup
-- **Default Agent**: orchestrator
-- **Workflow Loop**: coder → reviewer → security → tester (max 3 cycles)
-- **Hidden Agents**: PM, planner, coder, reviewer, security, tester (subagents only)
+```
+User/request → orchestrator (default primary agent)
+                ↓
+         Calls PM/planner as needed (subagents)
+                ↓
+    ┌───────────────────────┐
+    │ Coder → Reviewer →    │
+    │ Security → Tester     │
+    │       (3 cycles max)  │
+    └───────────────────────┘
+                    ↓
+               Task complete
+```
 
-### Agent Modes Explained
-- `primary`: User-facing agent in selection menu
-- `subagent`: Internal tools called by primary agent
-- `all`: Can act as both primary and subagent (orchestrator uses this)
+## Agent Roles
 
-### How Agents Work Together
-1. User gives task to orchestrator (default agent)
-2. Orchestrator delegates based on task type:
-   - Feature questions → Calls PM for requirement clarification
-   - Design questions → Calls Planner for architecture plans
-   - Implementation tasks → Starts coding→reviewer→security→tester cycle
-3. Cycle runs until:
-   - All agents agree, OR
-   - Max iterations reached
+| Agent | Mode | Purpose |
+|-------|------|---------|
+| **pm** | subagent | Product Manager - clarifies requirements, identifies gaps, compares options |
+| **planner** | subagent | Writes architecture plans and implementation paths |
+| **orchestrator** | primary | Manages workflow loop (coder→reviewer→security→tester) with max 3 cycles |
+| **coder** | subagent | Implements changes based on approved plans |
+| **reviewer** | subagent | Reviews code for bugs, regressions, and quality |
+| **security** | subagent | Security-focused review (OWASP Top 10, auth, crypto) - single approve/block |
+| **tester** | subagent | Runs tests and reports results |
 
-### Security Review
-- Single approve/block decision (≤80 words)
-- Must address critical issues before continuing
-- Uses OWASP Top 10 checklist
+## Built-in Agents
+
+In addition to these custom agents, OpenCode provides built-in agents:
+- **build** - Default primary agent
+- **plan** - Alternative planning agent
+- **review** - Code review agent
+- And others...
+
+## Usage
+
+These agents are loaded automatically when OpenCode runs from a project with an `.opencode/agents/` directory. The `orchestrator` is the orchestrator for the workflow loop, while other agents (pm, planner, coder, reviewer, security, tester) are launched as subagents by the primary agent or orchestrator.
+
+## Configuration
+
+Each agent file uses OpenCode's YAML frontmatter format:
+```yaml
+---
+description: Agent purpose description
+mode: subagent|primary  # 'all' can be used for both modes
+model: ollama/qwen3.5:9b
+permissions:
+  - action: <action>
+    resource: "<pattern>"
+    effect: allow|deny|ask
+---
+
+<system prompt goes here>
+```
+
+## Permissions
+
+- **pm, planner, reviewer, security, tester**: Can read files and run git commands; cannot edit files or use web tools by default
+- **coder**: Can edit files but limited in subagent launching; has restricted shell access for safety
+- **orchestrator**: Manages workflow; can call other agents as subagents (except itself)
+
+## Model
+
+All custom agents use `ollama/qwen3.5:9b`. You can change this in each agent's frontmatter or in the global `opencode.json` config file.

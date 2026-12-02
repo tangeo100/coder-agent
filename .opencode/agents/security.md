@@ -21,9 +21,6 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
-  - action: webfetch
-    resource: "*"
-    effect: deny
 ---
 
 # Security Agent

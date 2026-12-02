@@ -9,6 +9,9 @@ permissions:
   - action: shell
     resource: "pytest*"
     effect: allow
+  - action: shell
+    resource: "jest*"
+    effect: allow
   - action: read
     resource: "*.test.js", "*.spec.py"
     effect: allow
@@ -19,9 +22,6 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
-    resource: "*"
-    effect: deny
-  - action: webfetch
     resource: "*"
     effect: deny
 ---
