@@ -260,3 +260,196 @@ ss -ltn | grep 11434
 ```
 
 By default, expect `127.0.0.1:11434`.
+
+## Shared Configuration Setup (No Duplication)
+
+Instead of copying agent configuration to every repository, use the shared config approach:
+
+### Quick Start for Any Repository
+
+1. **Create your repositories directory** (if you don't have one):
+   ```bash
+   mkdir -p ~/Repos
+   ```
+
+2. **Set up shared agent config once** (run this once in your WSL terminal):
+   ```bash
+   mkdir -p ~/Repos/coding-agent/.opencode/agents
+   # Place your opencode.json configuration here
+   cp /path/to/opencode.json ~/Repos/coding-agent/
+   # Copy agent .md files to shared location
+   cp -r /path/to/agents/*.md ~/Repos/coding-agent/.opencode/agents/
+   ```
+
+3. **Create init script** for automatic setup in each repo:
+   ```bash
+   cat > ~/Repos/init-opencode << 'EOF'
+   #!/bin/bash
+   CONFIG_DIR="$(dirname "$(realpath "$0")")/coding-agent"
+   cd "$(dirname "$0")"
+   ln -sf "../coding-agent/opencode.json" .opencode-config.json 2>/dev/null || true
+   mkdir -p .opencode/agents && ln -sf "../coding-agent/.opencode/agents/*" .opencode/agents/ 2>/dev/null || true
+   echo "✅ Coding agent configured in $(pwd). Run: opencode"
+   EOF
+   chmod +x ~/Repos/init-opencode
+   ```
+
+4. **In any repository**, run:
+   ```bash
+   cd /path/to/your/repo
+   ../init-opencode
+   opencode
+   ```
+
+This approach keeps all agent definitions in one location and uses symlinks, avoiding duplication across repositories.
+
+### Using the Init Script
+
+The `init-opencode` script handles all of the following automatically:
+
+- Creates `.opencode-config.json` symlink to shared configuration
+- Creates `.opencode/agents/` directory with symlinks to agent definitions
+- Provides clear status messages when complete
+- Reconfigures cleanly if paths change or files are updated
+
+### Switching Between Repositories
+
+To work on different repositories, simply:
+
+```bash
+cd ~/Repos/your-repo
+../init-opencode
+opencode
+```
+
+Or use an absolute path to the init script:
+
+```bash
+~/Repos/init-opencode
+```
+
+## Security Best Practices for Public Repositories
+
+When publishing agent setup or configuration publicly, follow these guidelines:
+
+### What NOT to Include in Public Codebases
+
+- **Model keys or API tokens**: Never commit authentication credentials
+- **Specific deployment paths**: Don't expose internal network topology
+- **Sensitive system configurations**: Remove any production-specific settings
+- **Internal IP addresses or hostnames**: Use generic references instead
+
+### Safe Configuration Elements for Documentation
+
+The following are safe to document:
+
+- Agent role descriptions and workflows (e.g., "planner writes architecture plans")
+- General workflow diagrams showing agent interactions
+- Permission policy categories (e.g., "websearch requires approval")
+- Model names used for demonstration (e.g., `qwen3.5:9b`)
+- Security principles and isolation guidelines
+
+### Local Development vs Public Distribution
+
+Keep your actual `opencode.json` with custom settings in a private location if it contains sensitive configurations. For public repositories, provide documentation and templates that users can customize locally without exposing their specific environment.
+
+Example:
+```bash
+# Keep personal config private
+cd ~/coding-agent
+git add -A
+git commit -m "Private agent configuration"
+
+# Create sanitized template for public distribution
+cp opencode.json README.md TEMPLATE.opencode.json
+# Remove or genericize sensitive paths before publishing
+```
+
+## Summary: Setting Up a Local Coding Agent Workflow
+
+### Essential Components
+
+1. **Ollama** with local model (e.g., `qwen3.5:9b`):
+   - Runs inference on your machine
+   - Configurable for CPU or GPU acceleration
+   - Supports context length up to 65,536 tokens
+
+2. **OpenCode framework**:
+   - Multi-agent orchestration system
+   - Sandbox isolation for file operations
+   - Built-in security permissions (websearch requires approval)
+
+3. **Agent definitions** (`.md` files):
+   - `pm.md`: Product manager - requirements analysis
+   - `planner.md`: Architecture and implementation planning
+   - `orchestrator.md`: Workflow loop management
+   - `coder.md`: Code implementation
+   - `reviewer.md`: Bug checking and quality review
+   - `security.md`: OWASP Top 10, auth, crypto checks
+   - `tester.md`: Test execution and reporting
+
+### Minimal Setup Commands
+
+```bash
+# Prerequisites
+sudo apt update && sudo apt install -y curl git unzip zstd
+
+# Install Ollama and OpenCode
+curl -fsSL https://ollama.com/install.sh | sh
+curl -fsSL https://opencode.ai/install | bash
+
+# Pull model (or use alternative models)
+ollama pull qwen3.5:9b
+
+# Navigate to repo and initialize
+cd /path/to/repo
+../init-opencode
+opencode
+```
+
+### Workflow Flow
+
+```
+User request → planner (default entry point)
+                 ↓
+           pm clarifies requirements (if needed)
+                 ↓
+         planner writes plan to .opencode/state/
+                 ↓
+              calls orchestrator
+                 ↓
+   ┌─────────────────────────────┐
+   │ Coder → Reviewer →          │
+   │ Security → Tester (3× loop) │
+   └─────────────────────────────┘
+                     ↓
+                Task complete
+```
+
+### Key Benefits of Shared Configuration
+
+- **Zero duplication**: All agent definitions in one location
+- **Easy updates**: Update shared config once, applies to all repos
+- **Minimal overhead**: Uses lightweight symlinks
+- **Clean separation**: Personal configs separate from templates
+- **Portability**: Move `~/Repos/coding-agent/` anywhere and init scripts adapt
+
+## Alternative Models
+
+See the original README for information about using alternative models like Gemma 4 or other available LLMs.
+
+## VS Code Integration
+
+Install Microsoft's **WSL** extension in VS Code. From any repository with agent configured:
+
+```bash
+code .
+```
+
+Check that the bottom-left corner shows **WSL**. Run OpenCode in the integrated terminal. The OpenCode extension should install itself automatically; if it doesn't, install it from the Extensions view in the WSL window.
+
+## License and Attribution
+
+This coding agent setup uses open-source models from Ollama (see [Ollama GitHub](https://github.com/ollama) for licensing details). Agent implementations are documented here for educational purposes—custom agents can be created following similar patterns with appropriate attribution.
+
+For questions or contributions, refer to your local repository's documentation or community channels.
