@@ -1,7 +1,7 @@
 ---
 description: Orchestrator - manages workflow loops (coder→reviewer→security→tester) with max 3 cycles
 mode: primary
-model: ollama/qwen3.5:9b
+model: ollama/qwen3.6:9b-q4_0
 permissions:
   - action: shell
     resource: "*"

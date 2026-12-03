@@ -54,7 +54,7 @@ Each agent file uses OpenCode's YAML frontmatter format:
 ---
 description: Agent purpose description
 mode: subagent|primary  # 'all' can be used for both modes
-model: ollama/qwen3.5:9b
+model: ollama/qwen3.6:9b-q4_0
 permissions:
   - action: <action>
     resource: "<pattern>"
