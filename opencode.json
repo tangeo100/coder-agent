@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/qwen3.6-64k",
+  "model": "ollama/qwen3.6:35b",
   "default_agent": "orchestrator",
   "permission": {
     "websearch": "ask",

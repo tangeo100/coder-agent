@@ -1,7 +1,7 @@
 ---
 description: Reviewer - reviews code for bugs, regressions, and quality issues
 mode: subagent
-model: ollama/qwen3.6-64k
+model: ollama/qwen3.6:35b
 permissions:
   - action: shell
     resource: "*"

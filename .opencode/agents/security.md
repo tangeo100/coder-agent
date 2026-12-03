@@ -1,7 +1,7 @@
 ---
 description: Security - performs security-focused review (OWASP Top 10, auth, crypto)
 mode: subagent
-model: ollama/qwen3.6-64k
+model: ollama/qwen3.6:35b
 permissions:
   - action: shell
     resource: "*"

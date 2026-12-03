@@ -1,7 +1,7 @@
 ---
 description: Tester - runs tests and reports results
 mode: subagent
-model: ollama/qwen3.6-64k
+model: ollama/qwen3.6:35b
 permissions:
   - action: shell
     resource: "*"

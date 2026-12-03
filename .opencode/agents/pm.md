@@ -1,7 +1,7 @@
 ---
 description: Product Manager (optional) - clarifies requirements when task is ambiguous
 mode: subagent
-model: ollama/qwen3.6-64k
+model: ollama/qwen3.6:35b
 permissions:
   - action: shell
     resource: "*"

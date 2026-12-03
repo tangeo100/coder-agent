@@ -1,7 +1,7 @@
 ---
 description: Planner (optional) - creates tech design/architecture when needed, called conditionally by orchestrator
 mode: subagent
-model: ollama/qwen3.6-64k
+model: ollama/qwen3.6:35b
 permissions:
   - action: shell
     resource: "*"

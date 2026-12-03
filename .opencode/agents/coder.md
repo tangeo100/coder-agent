@@ -1,7 +1,7 @@
 ---
 description: Coder - implements changes based on approved plans, can edit files and use shell
 mode: subagent
-model: ollama/qwen3.6-64k
+model: ollama/qwen3.6:35b
 permissions:
   - action: shell
     resource: "*"
