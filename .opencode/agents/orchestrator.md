@@ -1,7 +1,7 @@
 ---
 description: Orchestrator - manages workflow with PM/planner as optional fallback for complex tasks
 mode: primary
-model: ollama/qwen3.6:35b
+model: qwen3.5:9b
 permissions:
   - action: shell
     resource: "*"
